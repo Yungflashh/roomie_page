@@ -12,6 +12,8 @@ export const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL || '';
 
 export interface SharedUser {
   id: string;
+  /** Readable link key (roomieng.com/u/<slug>) */
+  slug?: string;
   firstName: string;
   lastInitial?: string;
   photo?: string;
@@ -27,6 +29,8 @@ export interface SharedUser {
 
 export interface SharedListing {
   id: string;
+  /** Readable link key (roomieng.com/l/<slug>) */
+  slug?: string;
   title: string;
   description?: string;
   type: string;
@@ -54,10 +58,13 @@ async function get<T>(path: string): Promise<T | null> {
   }
 }
 
-const ID = /^[a-f0-9]{24}$/i;
+// A readable slug (tolu-k7f2, 2-bedroom-flat-yaba-m3q9) or, for older links, the ID
+const KEY = /^[a-z0-9][a-z0-9_-]{1,79}$/i;
 
-export const getSharedUser = (id: string) => (ID.test(id) ? get<SharedUser>(`/share/user/${id}`) : Promise.resolve(null));
-export const getSharedListing = (id: string) => (ID.test(id) ? get<SharedListing>(`/share/listing/${id}`) : Promise.resolve(null));
+export const getSharedUser = (key: string) =>
+  KEY.test(key) ? get<SharedUser>(`/share/user/${encodeURIComponent(key)}`) : Promise.resolve(null);
+export const getSharedListing = (key: string) =>
+  KEY.test(key) ? get<SharedListing>(`/share/listing/${encodeURIComponent(key)}`) : Promise.resolve(null);
 
 export const displayName = (u: Pick<SharedUser, 'firstName' | 'lastInitial'>) =>
   u.lastInitial ? `${u.firstName} ${u.lastInitial}.` : u.firstName;
