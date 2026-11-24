@@ -26,7 +26,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      url: `${SITE_URL}/l/${id}`,
+      // The readable link, even when an old ID link was opened
+      url: `${SITE_URL}/l/${listing.slug || id}`,
       type: 'website',
       images: image ? [{ url: image }] : [{ url: `${SITE_URL}/roomie-logo-transparent-cropped.png` }],
     },
